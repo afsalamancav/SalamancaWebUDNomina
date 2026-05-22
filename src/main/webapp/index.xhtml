@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+
+<h:head>
+    <title>Simulador de Nómina - UD</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Arial, sans-serif; 
+            background-color: #f4f6f9; 
+            margin: 20px; 
+            color: #333; 
+        }
+        .container { 
+            max-width: 1100px; 
+            margin: 0 auto; 
+            background: white; 
+            padding: 25px; 
+            border-radius: 8px; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+        }
+        h2, h3 { 
+            color: #2c3e50; 
+            border-bottom: 2px solid #3498db; 
+            padding-bottom: 8px; 
+        }
+        .form-grid { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 15px; 
+            margin-bottom: 20px; 
+        }
+        .form-group { 
+            display: flex; 
+            flex-direction: column; 
+        }
+        label { 
+            font-weight: bold; 
+            margin-bottom: 5px; 
+            color: #555; 
+        }
+        .input-field { 
+            padding: 8px; 
+            border: 1px solid #ccc; 
+            border-radius: 4px; 
+            font-size: 14px; 
+        }
+        .btn-submit { 
+            grid-column: span 2; 
+            background-color: #3498db; 
+            color: white; 
+            padding: 10px; 
+            border: none; 
+            border-radius: 4px; 
+            font-size: 16px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            transition: background 0.3s; 
+        }
+        .btn-submit:hover { 
+            background-color: #2980b9; 
+        }
+        .data-table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 20px; 
+            font-size: 13px; 
+        }
+        .data-table th { 
+            background-color: #2c3e50; 
+            color: white; 
+            padding: 10px; 
+            text-align: left; 
+        }
+        .data-table td { 
+            padding: 10px; 
+            border-bottom: 1px solid #ddd; 
+        }
+        .data-table tr:nth-child(even) { 
+            background-color: #f9f9f9; 
+        }
+        .footer-credits {
+            text-align: center; 
+            margin-top: 40px; 
+            padding-top: 15px; 
+            border-top: 1px solid #ddd; 
+            color: #7f8c8d; 
+            font-size: 14px;
+        }
+        .footer-credits p {
+            margin: 5px 0;
+        }
+    </style>
+</h:head>
+
+<h:body>
+    <div class="container">
+        <h2>Simulador de Liquidación de Nómina</h2>
+        
+        <h:form id="formNomina">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Nombre del Empleado:</label>
+                    <h:inputText value="#{nominaBean.nuevoEmpleado.nombre}" class="input-field" required="true"/>
+                </div>
+                
+                <div class="form-group">
+                    <label>Identificación (ID):</label>
+                    <h:inputText value="#{nominaBean.nuevoEmpleado.id}" class="input-field" required="true"/>
+                </div>
+                
+                <div class="form-group">
+                    <label>Salario Básico ($):</label>
+                    <h:inputText value="#{nominaBean.nuevoEmpleado.salarioBasico}" class="input-field" required="true"/>
+                </div>
+                
+                <div class="form-group">
+                    <label>Días Trabajados:</label>
+                    <h:inputText value="#{nominaBean.nuevoEmpleado.diasTrabajados}" class="input-field" required="true"/>
+                </div>
+                
+                <div class="form-group" style="grid-column: span 2;">
+                    <label>Porcentaje de Abono / Adelanto (%):</label>
+                    <h:inputText value="#{nominaBean.nuevoEmpleado.porcentajeAbono}" class="input-field" required="true"/>
+                </div>
+                
+                <h:commandButton action="#{nominaBean.procesarLiquidacion}" value="Calcular y Guardar Nómina" class="btn-submit"/>
+            </div>
+        </h:form>
+
+        <h3>Historial de Nóminas Liquidadas (Persistencia JSON)</h3>
+        
+        <h:dataTable value="#{nominaBean.listaNominas}" var="nom" class="data-table">
+            <h:column>
+                <f:facet name="header">ID</f:facet>
+                #{nom.id}
+            </h:column>
+            <h:column>
+                <f:facet name="header">Empleado</f:facet>
+                #{nom.nombre}
+            </h:column>
+            <h:column>
+                <f:facet name="header">Sueldo Devengado</f:facet>
+                <h:outputText value="#{nom.sueldoDevengado}"><f:convertNumber type="currency" currencySymbol="$"/></h:outputText>
+            </h:column>
+            <h:column>
+                <f:facet name="header">Aux. Transporte</f:facet>
+                <h:outputText value="#{nom.auxilioTransporte}"><f:convertNumber type="currency" currencySymbol="$"/></h:outputText>
+            </h:column>
+            <h:column>
+                <f:facet name="header">Salud (4%)</f:facet>
+                <h:outputText value="#{nom.deduccionSalud}"><f:convertNumber type="currency" currencySymbol="$"/></h:outputText>
+            </h:column>
+            <h:column>
+                <f:facet name="header">Pensión (4%)</f:facet>
+                <h:outputText value="#{nom.deduccionPension}"><f:convertNumber type="currency" currencySymbol="$"/></h:outputText>
+            </h:column>
+            <h:column>
+                <f:facet name="header">Desc. Abono</f:facet>
+                <h:outputText value="#{nom.descuentoAbono}"><f:convertNumber type="currency" currencySymbol="$"/></h:outputText>
+            </h:column>
+            <h:column>
+                <f:facet name="header">Neto a Pagar</f:facet>
+                <strong style="color: #27ae60;">
+                    <h:outputText value="#{nom.netoPagar}"><f:convertNumber type="currency" currencySymbol="$"/></h:outputText>
+                </strong>
+            </h:column>
+        </h:dataTable>
+
+        <div class="footer-credits">
+            <p><strong>Desarrollado por:</strong> Angelo Felipe Salamanca Vargas</p>
+            <p>Tecnología en Sistematización de Datos — Ingeniería en Telemática</p>
+            <p>Universidad Distrital Francisco José de Caldas</p>
+            <p style="font-size: 11px; color: #bdc3c7; margin-top: 10px;">© 2026 — Proyecto Nómina JSF + CDI + JSON</p>
+        </div>
+
+    </div>
+</h:body>
+</html>
